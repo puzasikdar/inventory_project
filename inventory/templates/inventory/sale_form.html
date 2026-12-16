@@ -1,0 +1,53 @@
+{% extends "inventory/base.html" %}
+{% block title %}New sale{% endblock %}
+{% block content %}
+<h2 class="mb-3">Record a sale</h2>
+
+<form method="post">
+  {% csrf_token %}
+  <div id="rows">
+    <div class="row g-2 mb-2 sale-row">
+      <div class="col-md-7">
+        <select name="product" class="form-select">
+          <option value="">Select product</option>
+          {% for p in products %}
+            <option value="{{ p.pk }}">{{ p.name }} (stock {{ p.stock }}, price {{ p.price }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <input type="number" name="quantity" min="1" class="form-control" placeholder="Qty">
+      </div>
+      <div class="col-md-2">
+        <button type="button" class="btn btn-outline-danger remove-row">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" id="add-row" class="btn btn-outline-secondary mb-3">+ Add another product</button>
+  <br>
+  <button class="btn btn-primary">Record sale</button>
+</form>
+
+<script>
+  const rows = document.getElementById("rows");
+
+  document.getElementById("add-row").addEventListener("click", () => {
+    const clone = rows.firstElementChild.cloneNode(true);
+    clone.querySelector("select").value = "";
+    clone.querySelector("input").value = "";
+    rows.appendChild(clone);
+  });
+
+  rows.addEventListener("click", (e) => {
+    if (!e.target.classList.contains("remove-row")) return;
+    const row = e.target.closest(".sale-row");
+    if (rows.children.length > 1) {
+      row.remove();
+    } else {
+      row.querySelector("select").value = "";
+      row.querySelector("input").value = "";
+    }
+  });
+</script>
+{% endblock %}
