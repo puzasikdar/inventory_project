@@ -7,19 +7,31 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
-  <nav class="navbar navbar-expand navbar-dark bg-dark mb-4">
+    <nav class="navbar navbar-expand navbar-dark bg-dark mb-4">
     <div class="container">
-      <span class="navbar-brand">Inventory &amp; Sales</span>
+      <a class="navbar-brand" href="{% url 'dashboard' %}">Inventory &amp; Sales</a>
       {% if user.is_authenticated %}
       <div class="d-flex gap-3 align-items-center">
+        <a class="text-white text-decoration-none" href="{% url 'dashboard' %}">Dashboard</a>
         <a class="text-white text-decoration-none" href="{% url 'product_list' %}">Products</a>
         <a class="text-white text-decoration-none" href="{% url 'sale_create' %}">New sale</a>
         <a class="text-white text-decoration-none" href="{% url 'sale_list' %}">Sales</a>
-        <span class="text-secondary">{{ user.username }}</span>
-        <form method="post" action="{% url 'logout' %}">
-          {% csrf_token %}
-          <button class="btn btn-outline-light btn-sm">Logout</button>
-        </form>
+
+        <div class="dropdown">
+          <a class="text-white text-decoration-none dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+            {{ user.username }}
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><span class="dropdown-item-text text-muted">Role: {% if user.is_superuser %}Admin{% else %}Staff{% endif %}</span></li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button class="dropdown-item">Logout</button>
+              </form>
+            </li>
+          </ul>
+        </div>
       </div>
       {% endif %}
     </div>

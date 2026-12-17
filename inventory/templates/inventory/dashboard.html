@@ -1,0 +1,63 @@
+{% extends "inventory/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h2 class="mb-4">Dashboard</h2>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card text-center"><div class="card-body">
+      <div class="text-muted">Products</div>
+      <div class="fs-2 fw-bold">{{ product_count }}</div>
+    </div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center"><div class="card-body">
+      <div class="text-muted">Total sales</div>
+      <div class="fs-2 fw-bold">{{ sale_count }}</div>
+    </div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center"><div class="card-body">
+      <div class="text-muted">Revenue</div>
+      <div class="fs-2 fw-bold">{{ revenue }}</div>
+    </div></div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-7">
+    <div class="card"><div class="card-body">
+      <h5 class="card-title">Revenue, last 7 days</h5>
+      <canvas id="salesChart" height="140"></canvas>
+    </div></div>
+  </div>
+  <div class="col-md-5">
+    <div class="card"><div class="card-body">
+      <h5 class="card-title">Low stock</h5>
+      {% for p in low_stock %}
+        <div class="alert alert-warning py-2 mb-2">
+          <strong>{{ p.name }}</strong>: only {{ p.stock }} left
+        </div>
+      {% empty %}
+        <p class="text-muted mb-0">All products are well stocked.</p>
+      {% endfor %}
+    </div></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  fetch("{% url 'sales_chart_data' %}")
+    .then(res => res.json())
+    .then(data => {
+      new Chart(document.getElementById("salesChart"), {
+        type: "bar",
+        data: {
+          labels: data.labels,
+          datasets: [{ label: "Revenue", data: data.values, backgroundColor: "#0d6efd" }]
+        },
+        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+      });
+    });
+</script>
+{% endblock %}
